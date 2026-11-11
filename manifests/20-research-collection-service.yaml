@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: research-collection-service
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: research-apps
+  source:
+    repoURL: https://github.com/dotcomrow/research-collection-service.git
+    targetRevision: prod
+    path: manifests
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: research
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=false, PrunePropagationPolicy=foreground, PruneLast=true]
+    retry:
+      limit: 8
+      backoff: { duration: 10s, factor: 2, maxDuration: 5m }
